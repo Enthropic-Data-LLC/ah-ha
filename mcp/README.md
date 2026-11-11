@@ -4,11 +4,24 @@ MCP server for [Ah-Ha](https://ah-ha.app) — exposes your Spaces as AI tools fo
 
 Every space you create in Ah-Ha (Board, Trail, Note, List, Table) is immediately queryable and writable by your AI assistant.
 
-## Install
+## Two ways to connect
+
+**Hosted (nothing to install).** For MCP clients that take a server URL, such as cloud agents and phone or web apps:
+
+- URL: `https://ah-ha.app/mcp` (Streamable HTTP)
+- Header: `Authorization: Bearer aha_live_...`
+
+```bash
+claude mcp add --transport http ah-ha https://ah-ha.app/mcp --header "Authorization: Bearer aha_live_..."
+```
+
+**Local (this package).** For MCP clients that run a command:
 
 ```bash
 npx @enthropicdata/ah-ha-mcp-server
 ```
+
+Both give the same tools. A read key stays read-only either way.
 
 ## Claude Desktop setup
 
@@ -73,6 +86,13 @@ Self-hosted / local:
 | `aha_links_create` | Link two records |
 | `aha_links_traverse` | Traverse the link graph |
 | `aha_search` | Full-text search across all spaces |
+| `aha_open` | Read any space from its page link (`https://ah-ha.app/<user>/spaces/<type>/<slug>`) or ref |
+
+## Pages are data
+
+The link a person opens in the browser is also how the assistant reads that space. Paste
+`https://ah-ha.app/sam/spaces/list/groceries` into a chat and `aha_open` returns the list and
+its items. Each space is also listed as an MCP resource whose URI is that same link.
 
 ## Example conversation
 
@@ -96,7 +116,7 @@ Claude → aha_board_create_card("sprint-1", {title: "Investigate build timeout"
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `AHA_API_KEY` | Yes | — | API key from Ah-Ha settings |
-| `AHA_BASE_URL` | No | `https://api.ah-ha.app` | Override for self-hosted instances |
+| `AHA_BASE_URL` | No | `https://ah-ha.app` | Override for self-hosted instances |
 
 ## License
 

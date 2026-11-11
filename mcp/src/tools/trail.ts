@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerTrailTools(server: McpServer) {
+export function registerTrailTools(server: McpServer, { get, post }: AhaClient) {
   server.tool(
     'aha_trail_append',
     'Append a new entry to a Trail space — great for logging events, observations, moods, or anything time-stamped',

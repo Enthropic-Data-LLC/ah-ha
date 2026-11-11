@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, patch, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
 const SPACE_TYPES = ['board', 'trail', 'note', 'list', 'table'] as const
 
-export function registerSpacesTools(server: McpServer) {
+export function registerSpacesTools(server: McpServer, { get, post, patch, del }: AhaClient) {
   server.tool(
     'aha_spaces_list',
     'List all spaces accessible to the current user, optionally filtered by type',

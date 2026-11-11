@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerCalendarTools(server: McpServer) {
+export function registerCalendarTools(server: McpServer, { get }: AhaClient) {
   server.tool(
     'aha_calendar_list_events',
     "Query the user's calendar events within a date range. Use this to check their schedule, see what's on for a day, or know when they're busy.",

@@ -15,6 +15,7 @@ Ah-Ha is one API behind two web faces: **ah-ha.app** (the data layer) and **now.
 - [Search, links, sharing](#search-links-sharing)
 - [Automation: webhooks, MQTT, trackers, Link](#automation)
 - [Connecting an app (scoped keys)](#connecting-an-app)
+- [MCP: AI assistants](#mcp)
 - [Reference: every route](#reference-every-route)
 
 ---
@@ -259,11 +260,32 @@ Every scoped key can also call `GET /auth/me`. Keys you make by hand on the Keys
 
 ## MCP
 
-The same data is available to AI assistants through the MCP server `@enthropicdata/ah-ha-mcp-server` (tools are named `aha_…`, e.g. `aha_board_list_cards`, `aha_list_add`, `aha_trail_append`). Set `AHA_API_KEY` to a key.
+The same data is available to AI assistants over MCP, in two ways with the same tools (named `aha_…`, e.g. `aha_board_list_cards`, `aha_list_add`, `aha_trail_append`). Both use an API key.
+
+**Hosted, for apps that take a URL** (cloud agents, phone and web apps):
+
+| | |
+|---|---|
+| URL | `https://ah-ha.app/mcp` |
+| Transport | Streamable HTTP, stateless, JSON responses (`POST` only) |
+| Header | `Authorization: Bearer aha_live_…` |
+
+```bash
+claude mcp add --transport http ah-ha https://ah-ha.app/mcp --header "Authorization: Bearer $AHA_API_KEY"
+```
+
+`/mcp` takes a key only, never the browser session cookie. Every tool call runs through the normal API route with that key, so a read key stays read-only, a connected app's key keeps its scopes, and calls count against the usual rate limits (plus 120 MCP requests a minute). Trail entries written through MCP are marked `source: "mcp"`.
+
+**Local, for apps that run a command** (Claude Desktop, Claude Code, Cursor): the npm package `@enthropicdata/ah-ha-mcp-server`, with `AHA_API_KEY` set to a key.
 
 ```json
 { "mcpServers": { "ah-ha": { "command": "npx", "args": ["-y", "@enthropicdata/ah-ha-mcp-server"], "env": { "AHA_API_KEY": "aha_live_…" } } } }
 ```
+
+**Pages are data.** The address a person opens, `https://ah-ha.app/<username>/spaces/<type>/<slug>`, is also how an assistant reads that space:
+
+- the tool `aha_open` takes that link (or the ref `username/type/slug`) and returns the space and everything in it, so a pasted link just works;
+- each space is an MCP resource whose URI is that same link (`resources/list`, `resources/read`).
 
 The MCP card tools don't yet expose `list_id` and `list_gate`.
 
@@ -300,5 +322,7 @@ Auth: all routes need a session or key except where marked *public*.
 **Account** — `GET,POST /api/keys` · `DELETE /api/keys/:id` *(session only)* · `GET,PUT /api/settings` (your own Anthropic key for AI features, shown masked) · `POST /api/settings/test-key` · `GET,PUT /api/notifications/prefs` · `POST /api/notifications/test` · `GET /api/audit` · `POST /api/feedback` *(public)*
 
 **Connect** — `GET /api/connect/scopes` · `POST /api/connect/authorize` *(session only)* · `POST /api/connect/token`
+
+**MCP** — `POST /mcp` *(API key only, never the session)* · `GET,DELETE /mcp` → `405`
 
 **Service** — `GET /healthz` *(public)* · `GET /manifest.webmanifest` *(public)*

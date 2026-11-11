@@ -47,6 +47,7 @@ import usageRoutes from './routes/usage.js'
 import pushRoutes from './push/routes.js'
 import { startTrackers } from './trackers/engine.js'
 import linkRoutes from './routes/link.js'
+import mcpRoutes from './routes/mcp.js'
 import { startEngine, type Engine } from './link/engine.js'
 import { setupTrailSchema, closePool } from './lib/timescale.js'
 import { allowedOrigins } from './lib/hosts.js'
@@ -116,6 +117,10 @@ fastify.addHook('onRoute', (route) => {
       ...route.config,
       rateLimit: { max: 10, timeWindow: '1 minute', keyGenerator: (req: { ip: string }) => req.ip },
     }
+  } else if (route.url === '/mcp') {
+    // Hosted MCP: about one tool call per request, and each call also counts against the
+    // limit of the API route it lands on.
+    route.config = { ...route.config, rateLimit: { max: 120, timeWindow: '1 minute' } }
   } else if (route.url.startsWith('/api/') && methods.some((m) => m === 'GET' || m === 'HEAD')) {
     // Read traffic, keyed by org via the plugin's default keyGenerator.
     // Scoped to /api/ so the static assets and SPA fallback served from the
@@ -229,6 +234,7 @@ await fastify.register(async (sub) => {
   await sub.register(usageRoutes)
   await sub.register(pushRoutes)
   await sub.register(linkRoutes, { engine: () => linkEngine })
+  await sub.register(mcpRoutes)
 })
 
 // Android App Links: lets the Ah-Ha app open tag links (https://ah-ha.app/t/<id>) straight

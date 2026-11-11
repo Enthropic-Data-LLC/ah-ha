@@ -1,11 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, put, patch, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
 interface Column { _id: string; name: string; type: string; options: string[] }
 interface Row { _id: string; cells: Record<string, unknown>; position: number }
 
-async function fetchTable(slug: string) {
+async function fetchTable(get: AhaClient['get'], slug: string) {
   const res = await get(`/api/table/${slug}`) as { data: { columns: Column[]; rows: Row[] } }
   return res.data
 }
@@ -33,7 +33,7 @@ function resolveColIds(
   )
 }
 
-export function registerTableTools(server: McpServer) {
+export function registerTableTools(server: McpServer, { get, post, put, patch, del }: AhaClient) {
   // Whole table
   server.tool(
     'aha_table_rows',
@@ -44,7 +44,7 @@ export function registerTableTools(server: McpServer) {
       filter_val: z.string().optional().describe('Value to match (string equality)'),
     },
     async ({ slug, filter_col, filter_val }) => {
-      const { columns, rows } = await fetchTable(slug)
+      const { columns, rows } = await fetchTable(get, slug)
       let result = denormalize(rows, columns)
 
       if (filter_col && filter_val !== undefined) {
@@ -65,7 +65,7 @@ export function registerTableTools(server: McpServer) {
       col_name: z.string().describe('Column name'),
     },
     async ({ slug, row_id, col_name }) => {
-      const { columns, rows } = await fetchTable(slug)
+      const { columns, rows } = await fetchTable(get, slug)
       const col = columns.find(c => c.name === col_name)
       if (!col) return { content: [{ type: 'text', text: JSON.stringify({ error: `Column "${col_name}" not found` }) }] }
       const row = rows.find(r => r._id === row_id)
@@ -80,7 +80,7 @@ export function registerTableTools(server: McpServer) {
     'Get the column schema for a Table space — names, types, and select options',
     { slug: z.string().describe('Table slug') },
     async ({ slug }) => {
-      const { columns } = await fetchTable(slug)
+      const { columns } = await fetchTable(get, slug)
       return { content: [{ type: 'text', text: JSON.stringify({ data: columns }, null, 2) }] }
     },
   )
@@ -110,7 +110,7 @@ export function registerTableTools(server: McpServer) {
       cells: z.record(z.string(), z.unknown()).optional().describe('Cell values keyed by column name'),
     },
     async ({ slug, cells = {} }) => {
-      const { columns } = await fetchTable(slug)
+      const { columns } = await fetchTable(get, slug)
       const data = await post(`/api/table/${slug}/rows`, { cells: resolveColIds(cells, columns) })
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] }
     },
@@ -126,7 +126,7 @@ export function registerTableTools(server: McpServer) {
       cells: z.record(z.string(), z.unknown()).describe('Cells to update, keyed by column name'),
     },
     async ({ slug, id, cells }) => {
-      const { columns } = await fetchTable(slug)
+      const { columns } = await fetchTable(get, slug)
       const data = await patch(`/api/table/${slug}/rows/${id}`, { cells: resolveColIds(cells, columns) })
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] }
     },
@@ -143,7 +143,7 @@ export function registerTableTools(server: McpServer) {
       value: z.unknown().describe('Value to set'),
     },
     async ({ slug, row_id, col_name, value }) => {
-      const { columns } = await fetchTable(slug)
+      const { columns } = await fetchTable(get, slug)
       const col = columns.find(c => c.name === col_name)
       if (!col) return { content: [{ type: 'text', text: JSON.stringify({ error: `Column "${col_name}" not found` }) }] }
       const data = await put(`/api/table/${slug}/rows/${row_id}/cells/${col._id}`, { value })
@@ -161,7 +161,7 @@ export function registerTableTools(server: McpServer) {
       col_name: z.string().describe('Column name'),
     },
     async ({ slug, row_id, col_name }) => {
-      const { columns } = await fetchTable(slug)
+      const { columns } = await fetchTable(get, slug)
       const col = columns.find(c => c.name === col_name)
       if (!col) return { content: [{ type: 'text', text: JSON.stringify({ error: `Column "${col_name}" not found` }) }] }
       const data = await del(`/api/table/${slug}/rows/${row_id}/cells/${col._id}`)

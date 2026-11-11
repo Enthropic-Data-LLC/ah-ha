@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
 const LINK_TYPES = ['caused-by', 'resolved-by', 'documented-in', 'depends-on', 'triggered', 'references', 'related-to'] as const
 
-export function registerLinksTools(server: McpServer) {
+export function registerLinksTools(server: McpServer, { get, post, del }: AhaClient) {
   server.tool(
     'aha_links_get',
     'Get all links involving a specific ref (space ref, card ref, etc.)',

@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, patch, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerBoardTools(server: McpServer) {
+export function registerBoardTools(server: McpServer, { get, post, patch, del }: AhaClient) {
   server.tool(
     'aha_board_list_columns',
     'List columns in a board space',

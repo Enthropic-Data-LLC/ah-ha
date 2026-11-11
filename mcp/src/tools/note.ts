@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, put } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerNoteTools(server: McpServer) {
+export function registerNoteTools(server: McpServer, { get, post, put }: AhaClient) {
   server.tool(
     'aha_note_read',
     'Read the full markdown content of a Note space',

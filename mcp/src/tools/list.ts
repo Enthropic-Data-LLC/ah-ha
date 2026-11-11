@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, patch, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerListTools(server: McpServer) {
+export function registerListTools(server: McpServer, { get, post, patch, del }: AhaClient) {
   server.tool(
     'aha_list_items',
     'List items in a List space. Location-aware: meta.location is where the user is checked in; each item has `places` and `here` (tagged to the current place), and open "here" items come first. Completed items last.',

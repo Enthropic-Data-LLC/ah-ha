@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerSearchTools(server: McpServer) {
+export function registerSearchTools(server: McpServer, { get }: AhaClient) {
   server.tool(
     'aha_search',
     'Full-text search across all spaces (board cards + trail entries). Returns ranked results with type, ref, title, and space.',

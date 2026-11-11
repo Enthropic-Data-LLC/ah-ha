@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, put } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerNotificationsTools(server: McpServer) {
+export function registerNotificationsTools(server: McpServer, { get, put }: AhaClient) {
   server.tool(
     'aha_notifications_get_prefs',
     'Get the current user\'s notification preferences (daily briefing schedule, presence alerts, delivery channels)',

@@ -9,6 +9,13 @@ import { blockedBy } from '../lib/usage.js'
 // key could mint itself a full one, or approve another app's connection.
 const SESSION_ONLY = ['/api/keys', '/api/connect/authorize', '/api/export', '/api/import']
 
+// Routes that carry other requests inside them: the hosted MCP endpoint (routes/mcp.ts).
+// A bearer key only, never the session cookie, so no web page can drive it. And none of the
+// per-request checks below (read-only, scopes, plan storage), because its method (always POST)
+// says nothing about what it does: each request it makes is checked on its own route, with
+// the same key.
+const TRANSPORT_ROUTES = new Set(['/mcp'])
+
 // A disabled account (users.disabled_at, set from /admin) can still sign in, look and export,
 // but changes nothing. The flag is read from the DB on every request, so disabling ends
 // writes at once — a session token issued earlier carries no say in it.
@@ -24,8 +31,10 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
 }
 
 async function authenticate(req: FastifyRequest, reply: FastifyReply) {
+  const transport = TRANSPORT_ROUTES.has(req.routeOptions.url ?? '')
+
   // 1. Session cookie (browser)
-  const cookie = req.cookies?.['aha_session']
+  const cookie = transport ? undefined : req.cookies?.['aha_session']
   if (cookie) {
     const user = await verifyJWT(cookie).catch(() => null)
     if (user) {
@@ -46,15 +55,17 @@ async function authenticate(req: FastifyRequest, reply: FastifyReply) {
     }
     if (key.disabled) return reply.status(403).send(DISABLED)
     const route = req.routeOptions.url
-    if (route && SESSION_ONLY.some(p => route === p || route.startsWith(p + '/'))) {
-      return reply.status(403).send({ error: 'Not available to API keys' })
-    }
-    // `access: read` was stored but never enforced until 2026-10-03.
-    if (key.access === 'read' && req.method !== 'GET' && req.method !== 'HEAD') {
-      return reply.status(403).send({ error: 'This key is read-only' })
-    }
-    if (key.scopes && !scopesAllow(key.scopes, req.method, route)) {
-      return reply.status(403).send({ error: 'This app was not given permission for that' })
+    if (!transport) {
+      if (route && SESSION_ONLY.some(p => route === p || route.startsWith(p + '/'))) {
+        return reply.status(403).send({ error: 'Not available to API keys' })
+      }
+      // `access: read` was stored but never enforced until 2026-10-03.
+      if (key.access === 'read' && req.method !== 'GET' && req.method !== 'HEAD') {
+        return reply.status(403).send({ error: 'This key is read-only' })
+      }
+      if (key.scopes && !scopesAllow(key.scopes, req.method, route)) {
+        return reply.status(403).send({ error: 'This app was not given permission for that' })
+      }
     }
     req.apiKeyScopes = key.scopes
     req.user = { id: key.user_id, orgId: key.org_id, plan: key.plan as import('../types.js').Plan, username: key.username }
@@ -63,7 +74,7 @@ async function authenticate(req: FastifyRequest, reply: FastifyReply) {
     req.server.mongo.collection('api_keys')
       .updateOne({ _id: key._id }, { $set: { last_used: new Date() } })
       .catch(() => {})
-    return storageGate(req, reply)
+    return transport ? undefined : storageGate(req, reply)
   }
 
   return reply.status(401).send({ error: 'Authentication required' })

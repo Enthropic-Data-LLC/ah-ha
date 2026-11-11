@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { get, post, del } from '../client.js'
+import type { AhaClient } from '../client.js'
 
-export function registerWebhooksTools(server: McpServer) {
+export function registerWebhooksTools(server: McpServer, { get, post, del }: AhaClient) {
   server.tool(
     'aha_webhooks_list',
     'List all inbound webhook endpoints registered in Ah-Ha',
