@@ -48,5 +48,5 @@ export function otherFace(path: string): string {
 export const TODAY_PATHS = [
   /^\/$/, /^\/now$/, /^\/auth(\/|$)/, /^\/connect$/, /^\/onboarding$/, /^\/t\//, /^\/s\//,
   /^\/settings$/, /^\/calendar$/, /^\/[^/]+\/entities$/,
-  /^\/(privacy|terms|accessibility|android|feedback|help)(\/|$)/,
+  /^\/(privacy|terms|accessibility|android|feedback|coaches|help)(\/|$)/,
 ]

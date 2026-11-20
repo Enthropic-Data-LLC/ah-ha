@@ -21,7 +21,7 @@ const magicLinkBody = z.object({
 const RESERVED_USERNAMES = new Set([
   'accessibility', 'admin', 'android', 'data', 'api', 'assets', 'audit', 'auth', 'calendar', 'connect', 'download',
   'healthz', 'help', 'icons', 'keys', 'mqtt', 'now', 'onboarding', 'privacy', 'search', 'settings', 'spaces',
-  'tags', 'terms', 'webhooks', 'feedback', 'trackers',
+  'tags', 'terms', 'webhooks', 'feedback', 'trackers', 'coaches', 'media',
 ])
 
 function devLinkAllowed(addr: string | undefined): boolean {

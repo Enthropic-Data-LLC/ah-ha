@@ -275,7 +275,7 @@ fastify.get('/manifest.webmanifest', async (req, reply) => {
 })
 // Page routes get the SPA shell; anything that looks like a file or an API call and
 // matched nothing is a real 404 (it used to be a 200 HTML page, which hid broken icons).
-const FILE_LIKE = /\.(png|jpe?g|gif|webp|avif|svg|ico|xml|txt|json|js|mjs|css|map|webmanifest|woff2?|ttf|apk|zip|gz|pdf|php|asp|aspx|env|ya?ml|bak|sql)$/i
+const FILE_LIKE = /\.(png|jpe?g|gif|webp|avif|svg|ico|xml|txt|json|js|mjs|css|map|webmanifest|woff2?|ttf|apk|zip|gz|pdf|mp4|webm|vtt|php|asp|aspx|env|ya?ml|bak|sql)$/i
 fastify.setNotFoundHandler(async (req, reply) => {
   // Leading slashes collapsed: //api/x is still an API path, not a page (KB #2161).
   const path = (req.url.split('?')[0] ?? '').replace(/^\/{2,}/, '/')

@@ -28,6 +28,7 @@ import { PrivacyPage, TermsPage, AccessibilityPage, AndroidPage } from './pages/
 import TagsPage from './pages/TagsPage'
 import TagsPrintPage from './pages/TagsPrintPage'
 import HelpPage from './pages/HelpPage'
+import CoachesPage from './pages/CoachesPage'
 import AdminPage from './pages/AdminPage'
 import DataPage from './pages/DataPage'
 import SkipLink from './components/SkipLink'
@@ -234,6 +235,7 @@ export default function App() {
   if (path === '/accessibility') return <AccessibilityPage />
   if (path === '/android') return <AndroidPage />
   if (path === '/feedback') return <FeedbackPage />
+  if (path === '/coaches') return <CoachesPage />
   if (path === '/help' || path.startsWith('/help/')) return <HelpPage path={path} />
 
   if (path === '/auth/verify' || path.startsWith('/auth/verify?')) {
