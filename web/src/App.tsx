@@ -235,7 +235,7 @@ export default function App() {
   if (path === '/accessibility') return <AccessibilityPage />
   if (path === '/android') return <AndroidPage />
   if (path === '/feedback') return <FeedbackPage />
-  if (path === '/coaches') return <CoachesPage />
+  if (path === '/coaches' || path === '/coaches/') return <CoachesPage />
   if (path === '/help' || path.startsWith('/help/')) return <HelpPage path={path} />
 
   if (path === '/auth/verify' || path.startsWith('/auth/verify?')) {
