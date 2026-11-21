@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { trackPublicPage } from './lib/publicAnalytics'
 import { useState } from 'react'
 import { useMe } from './hooks/useMe'
 import LandingPage from './pages/LandingPage'
@@ -210,6 +212,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 export default function App() {
   const path = window.location.pathname
   const { user, isLoading, isLoggedOut } = useMe()
+
+  useEffect(() => {
+    if (!isLoading) trackPublicPage(path, !!isLoggedOut && !user)
+  }, [path, isLoading, isLoggedOut, user])
 
   // Two faces of one app: Ah! Today (now.*) carries Today and the account pages; the data host has no
   // Today page, so /now sends people (and installed apps / old links) across.

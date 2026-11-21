@@ -5,7 +5,7 @@ import AndroidInstall from '../components/AndroidInstall'
 import { useMe } from '../hooks/useMe'
 
 const CONTACT = 'dbrown@enthropicdata.com'
-const UPDATED = '16 October 2026'
+const UPDATED = '21 November 2026'
 
 /** Shell for the public, signed-out pages: same header and footer as the landing page. */
 export function PublicLayout({ children }: { children: ReactNode }) {
@@ -72,8 +72,16 @@ export function PrivacyPage() {
 
       <h2>Analytics</h2>
       <p>
-        We do not use third-party analytics or tracking scripts. Visit and sign-up counts come from our own
-        server logs and database. Nothing is shared with an analytics or advertising company.
+        When you are signed out and on a public page (such as the home, help or legal pages), we count the
+        visit with Umami, which we host ourselves. It sets no cookies and records the page without its query
+        string, referring site, browser, operating system, device type, screen size, language and approximate
+        location (country, region and city). Your IP address is used briefly to estimate location and create a
+        one-way anonymous session identifier, and is not stored by Umami. Analytics records are kept until we
+        delete them. It does not run if your browser sends Global Privacy Control or Do Not Track.
+      </p>
+      <p>
+        It never runs while you are signed in, on shared links, or on your boards, lists, notes or other content.
+        Sign-up counts come from our own database. Nothing is shared with an analytics or advertising company.
       </p>
 
       <h2>Who else processes your data</h2>
