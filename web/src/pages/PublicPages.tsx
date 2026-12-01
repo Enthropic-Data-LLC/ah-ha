@@ -97,7 +97,7 @@ export function PrivacyPage() {
       <h2>How long we keep it</h2>
       <ul>
         <li>Account data and content: for as long as you have an account. When you ask us to delete the account, it is removed within 30 days, and from backups when they rotate out (45 days).</li>
-        <li>Server logs: 30 days on the servers. An internal archive of them is kept on our own machines for security investigations.</li>
+        <li>Server logs, which include IP addresses: about 75 days on the servers, sometimes longer, and they are also kept in private log storage that we control, with no fixed deletion date. We use them to keep the service secure and to investigate attacks.</li>
         <li>Sign-in links expire after one use or 15 minutes.</li>
       </ul>
 
